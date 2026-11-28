@@ -1,0 +1,34 @@
+@{
+    # ==========================================================================
+    # Configuracao central do laboratorio.
+    # Os dados vivem aqui, separados da logica dos scripts.
+    # Muda estes valores e todo o laboratorio se adapta, sem tocar no codigo.
+    # ==========================================================================
+
+    # --- Identidade do servidor ---
+    ComputerName = 'SRV-DC01'
+
+    # --- Fuso horario (nome interno do Windows; "GMT Standard Time" = Lisboa) ---
+    TimeZone = 'GMT Standard Time'
+
+    # --- Rede ---
+    InterfaceAlias = 'Ethernet'
+    IPAddress      = '192.168.100.10'
+    PrefixLength   = 24
+    Gateway        = '192.168.100.1'
+    # DNS aponta para o proprio servidor depois da promocao a DC.
+    DnsServer      = '127.0.0.1'
+    # Reencaminhador: para onde o DC envia pedidos de DNS externos.
+    Forwarder      = '192.168.100.1'
+
+    # --- Dominio Active Directory ---
+    DomainName   = 'lab.qubholding.com'
+    NetbiosName  = 'LAB'
+
+    # --- Estrutura de OUs (criadas dentro da OU raiz) ---
+    RootOU = 'QUB'
+    SubOUs = @('Admins', 'Utilizadores', 'Grupos', 'Computadores')
+
+    # --- Grupos de seguranca (criados na OU Grupos) ---
+    Groups = @('GRP-RH', 'GRP-Financas')
+}

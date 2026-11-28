@@ -1,0 +1,8 @@
+# Nunca versionar o CSV real com palavras-passe.
+# Usa users.example.csv como modelo e cria data/users.csv localmente.
+data/users.csv
+
+# Ruido do sistema
+*.log
+.DS_Store
+Thumbs.db

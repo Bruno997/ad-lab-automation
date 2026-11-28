@@ -1,0 +1,5 @@
+Name,SamAccountName,OU,Group,Password
+Bruno Admin,bruno.admin,Admins,Domain Admins,Lab2026!Trocar
+Ana RH,ana.rh,Utilizadores,GRP-RH,Lab2026!Trocar
+Joao Financas,joao.fin,Utilizadores,GRP-Financas,Lab2026!Trocar
+Rita Financas,rita.fin,Utilizadores,GRP-Financas,Lab2026!Trocar
