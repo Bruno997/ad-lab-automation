@@ -41,4 +41,13 @@
         @{ Name = 'RH';       Group = 'GRP-RH' }
         @{ Name = 'Financas'; Group = 'GRP-Financas' }
     )
+
+    # --- Perfis moveis (Fase 6) ---
+    ProfilesPath  = 'F:\Perfis'   # pasta dos perfis no disco de dados
+    ProfilesShare = 'Perfis$'     # partilha OCULTA (o $ final esconde-a na rede)
+    ProfilesGroup = 'GRP-RH'      # grupo cujos membros usam perfil movel
+
+    # --- Delegacao (Fase 7) ---
+    HelpdeskGroup = 'GRP-Helpdesk' # grupo que recebe o poder de repor passwords
+    DelegationOU  = 'Utilizadores' # OU (dentro da raiz) onde o helpdesk atua
 }

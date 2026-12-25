@@ -17,8 +17,10 @@ Montei este laboratório primeiro **manualmente**, para perceber cada passo (e c
 | 3 | `scripts/03-Structure.ps1` | Cria OUs, grupos, a conta de administrador (`bruno.admin` em Domain Admins) e os utilizadores, a partir de um CSV |
 | 4 | `scripts/04-GPOs.ps1` | Cria e liga uma GPO de segurança (bloquear USB numa OU) |
 | 5 | `scripts/05-Shares.ps1` | Cria as pastas de departamento, as partilhas SMB e as permissões NTFS por grupo (Modify), com herança desativada |
+| 6 | `scripts/06-Profiles.ps1` | Perfis móveis: partilha oculta `Perfis$`, NTFS de isolamento (cada um só vê o seu) e atribuição do caminho de perfil aos membros de um grupo |
+| 7 | `scripts/07-Delegation.ps1` | Delegação: cria o grupo de helpdesk e dá-lhe o direito de repor palavras-passe numa OU, sem o tornar admin |
 
-Toda a configuração (nomes, IPs, domínio, OUs, partilhas) vive em [`config.psd1`](config.psd1), **separada do código**. Os utilizadores vêm de um **CSV**, separado dos scripts. Mudas os dados, não tocas na lógica.
+Toda a configuração (nomes, IPs, domínio, OUs, partilhas, perfis, delegação) vive em [`config.psd1`](config.psd1), **separada do código**. Os utilizadores vêm de um **CSV**, separado dos scripts. Mudas os dados, não tocas na lógica.
 
 A Fase 3 a criar toda a estrutura do domínio num só comando:
 
@@ -69,6 +71,13 @@ Copy-Item .\data\users.example.csv .\data\users.csv
 # 5. Partilhas e permissões NTFS por grupo
 #    (precisa de um disco de dados; ajusta SharesRoot em config.psd1)
 .\scripts\05-Shares.ps1
+
+# 6. Perfis móveis (partilha oculta + isolamento + caminho de perfil)
+.\scripts\06-Profiles.ps1
+
+# 7. Delegação de controlo ao helpdesk
+.\scripts\07-Delegation.ps1
+#    depois: Add-ADGroupMember GRP-Helpdesk -Members <utilizador>
 ```
 
 ### Passo manual final (por segurança)
@@ -91,6 +100,8 @@ As fases 1 e 2 implicam reinícios — por isso são scripts separados, não um 
 - O CSV real (`data/users.csv`) está no `.gitignore` e **nunca é versionado**, porque contém palavras-passe. O repositório só traz `users.example.csv`, com valores de exemplo.
 - A palavra-passe DSRM é pedida em tempo de execução (`Read-Host -AsSecureString`) e nunca fica escrita em ficheiro.
 - Permissões sempre a **grupos**, nunca a utilizadores individuais. Na Fase 5, a herança é desativada e os `Users` genéricos são removidos, para que só o grupo do departamento (com `Modify`) tenha acesso. `CREATOR OWNER` garante que cada pessoa fica dona do que cria.
+- Na Fase 6, o NTFS dos perfis dá ao grupo apenas **"This folder only"** (cria a sua pasta, não entra nas dos outros); o isolamento real vem do `CREATOR OWNER`.
+- Na Fase 7, o helpdesk recebe **só** o direito de repor passwords numa OU — princípio do menor privilégio. Não cria nem apaga contas, não é Domain Admin.
 
 ---
 
@@ -105,6 +116,8 @@ Problemas reais que encontrei ao montar o laboratório à mão — e que vale a 
 | Login falha com "sign-in method isn't allowed" | **Caps Lock** ligado no ecrã de login | Desligar Caps Lock; usar `LAB\utilizador` |
 | `Disable-ADAccount: Insufficient access rights` na conta Administrator | Proteção do Windows contra desativar a conta incorporada | Desativar pela interface gráfica (AD Users and Computers) |
 | `New-SmbShare: Access is denied` (erro 5) | PowerShell sem elevação | Correr PowerShell **como Administrador** |
+| Perfil móvel não aparece no servidor | Caminho não gravou, nome do share errado (`Perfis` vs `Perfis$`), ou sem sign-out limpo | Confirmar com `Get-ADUser -Properties ProfilePath`; o perfil só sobe no sign-out |
+| Delegação não testa no servidor | Um utilizador normal não inicia sessão num DC | Testar a partir do cliente com `runas /user:lab\<helpdesk>` |
 | Avisos no `dcdiag` logo após a promoção | Serviços ainda a inicializar no primeiro arranque | Esperar e correr `dcdiag /q` de novo passado algum tempo |
 
 ---
@@ -112,8 +125,8 @@ Problemas reais que encontrei ao montar o laboratório à mão — e que vale a 
 ## Roadmap
 
 - [x] Fase 5 — pastas partilhadas com permissões NTFS por grupo
-- [ ] Fase 6 — perfis móveis (roaming profiles) numa partilha oculta
-- [ ] Fase 7 — delegação de controlo (helpdesk que repõe passwords, sem ser admin)
+- [x] Fase 6 — perfis móveis (roaming profiles) numa partilha oculta
+- [x] Fase 7 — delegação de controlo (helpdesk que repõe passwords, sem ser admin)
 - [ ] Fase 8 — quotas com FSRM
 - [ ] Validação pós-execução (`dcdiag`, `net share`) automatizada
 - [ ] Versão em DSC / configuração declarativa
