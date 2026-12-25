@@ -31,4 +31,14 @@
 
     # --- Grupos de seguranca (criados na OU Grupos) ---
     Groups = @('GRP-RH', 'GRP-Financas')
+
+    # --- Partilhas e permissoes (Fase 5) ---
+    # Pasta raiz onde vivem as pastas de departamento, no disco de dados.
+    # No lab ficou em F: (a letra D estava ocupada pelo CD das Guest Additions).
+    SharesRoot = 'F:\Partilhas'
+    # Cada partilha: nome (= nome do share SMB) e o grupo que recebe Modify no NTFS.
+    Shares = @(
+        @{ Name = 'RH';       Group = 'GRP-RH' }
+        @{ Name = 'Financas'; Group = 'GRP-Financas' }
+    )
 }
